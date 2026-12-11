@@ -27,13 +27,13 @@ Both modes keep all instructions and conversation in English. The target languag
 | Voice LLM | Gemini Live 2.5 (`gemini-2.5-flash-native-audio-preview-12-2025`) |
 | Vision | Gemini Flash (`gemini-1.5-flash` via `@google/generative-ai`) |
 | Video frame capture | `@livekit/rtc-node` `VideoStream` + `sharp` for JPEG encoding |
-| Server | Hono on Node.js (production webhook mode) |
+| Server | Hono on Node.js (experimental webhook server) |
 
 ## Setup
 
 ### Prerequisites
 
-- Node.js 18+
+- Node.js 22.12+ (22.x), 24.x, or 26.x for the pinned Chert CLI
 - A [Chert](https://trychert.com) account with a trial FaceTime line
 - A [LiveKit Cloud](https://cloud.livekit.io) project
 - A [Google AI Studio](https://aistudio.google.com) Gemini API key
@@ -67,7 +67,7 @@ Sign in to Chert (one-time):
 npx @trychert/facetime setup
 ```
 
-### Run (development)
+### Run with the Chert CLI
 
 Build and start the agent worker:
 
@@ -84,6 +84,12 @@ npx @trychert/facetime@0.1.0-beta.21 dev --agent show-and-say --env-file .env
 
 Then FaceTime the number Chert assigned to your line. The agent picks up, asks which language you want to practice, and starts the game.
 
+### Webhook prototype
+
+For this checkout, use the Chert CLI steps above. `npm run server` starts the webhook prototype, which `npm run dev` also launches. Keep the prototype off your Chert line until it is updated for the [inbound Bring Your Own Room contract](https://docs.chert.dev/facetime/bring-your-own-room#inbound-flow).
+
+`src/server.ts` reads `event` and `call.id`. Chert sends `type` and `data.call_id`. The prototype's accept response sends `bridge_token` and `agent_identity`. Chert expects `participant_token` and `remote_participant_identity`.
+
 ## Project structure
 
 ```
@@ -91,7 +97,7 @@ src/
   agent.ts    — LiveKit agent definition, tools, session entry point
   vision.ts   — Gemini Flash vision tools (identify object, check object)
   game.ts     — Fetch game state and word list
-  server.ts   — Hono webhook server (production mode)
+  server.ts   — Experimental Hono webhook server
 scripts/
   setup-env.mjs  — Helper to populate .env from Chert LiveKit credentials
 ```
@@ -102,7 +108,7 @@ scripts/
 |---|---|
 | `npm run build` | Compile TypeScript to `dist/` |
 | `npm run agent` | Start the LiveKit agent worker (runs `dist/agent.js`) |
-| `npm run server` | Start the webhook server (production mode) |
+| `npm run server` | Start the experimental webhook server |
 
 ## Privacy
 
